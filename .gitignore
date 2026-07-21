@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Env files with secrets
+.env
+
+# Local SQLite database
+backend/instance/*.db
+
+# IDE
+.idea/
+
+# macOS
+.DS_Store
+
+# Flutter (mobile/) - populated once that project is scaffolded
+mobile/.dart_tool/
+mobile/build/

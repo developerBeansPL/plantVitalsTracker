@@ -1,0 +1,11 @@
+# Podstawowe zależności backendu. Zainstaluj przez:
+#   pip install -r requirements.txt
+#
+# Wersje przypięte (==), żeby "u mnie działa" nie zależało od tego, kiedy
+# ktoś zrobił pip install - podbijaj je świadomie, w osobnej zmianie.
+Flask==3.1.3
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.1.0
+Flask-Login==0.6.3
+Flask-WTF==1.3.0
+python-dotenv==1.2.2
