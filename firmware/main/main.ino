@@ -1,46 +1,49 @@
 #include <algorithm>
 
 const byte soilSensorPin = 34;
-const uint64_t sleepTime = 5 * 1000000; //5 seconds (will change later)
+const uint64_t sleepTime = 5 * 1000000;  // 5 seconds (will change later)
 const int NUM_READINGS = 50;
-const int PROCENT_OF_OUTLINERS = 10; 
+const int PERCENT_OF_OUTLIERS = 10; 
 
-int get_soil_humidity(){
-  int pomiary[NUM_READINGS];
 
-  for (int i = 0; i < NUM_READINGS; i++) {
-    pomiary[i] = analogRead(soilSensorPin);
-    //Serial.println(pomiary[i]);
-    delay(50);
-  }
-  std::sort(pomiary, pomiary + NUM_READINGS);
-
-  int outliners = NUM_READINGS * (PROCENT_OF_OUTLINERS/2) / 100;
+int get_soil_humidity() {
+  // setup
+  int measurements[NUM_READINGS];
+  int outliers = NUM_READINGS * (PERCENT_OF_OUTLIERS/2) / 100;
   int sum = 0;
 
-  for(int i=outliners; i<NUM_READINGS-outliners; i++){
-    sum += pomiary[i];
+  // gather measurements
+  for (int i = 0; i < NUM_READINGS; i++) {
+    measurements[i] = analogRead(soilSensorPin);
+    delay(50);
   }
 
-  return sum / (NUM_READINGS - 2*outliners);
+  // count only outliers
+  std::sort(measurements, measurements + NUM_READINGS);
+  for (int i = outliers; i < NUM_READINGS - outliers; i++) {
+    sum += measurements[i];
+  }
+
+  // return average
+  return sum / (NUM_READINGS - 2 * outliers);
 }
 
+
 void setup() {
-  // Main code
+  // setup
   Serial.begin(115200);
   pinMode(soilSensorPin, INPUT);
 
-
+  // read sensors
   Serial.print("Sensor data: ");
   Serial.println(get_soil_humidity());
   Serial.print("Raw data: ");
   Serial.println(analogRead(soilSensorPin));
 
-  //turning on deep sleep mode
+  // deep sleep
   esp_sleep_enable_timer_wakeup(sleepTime);
   esp_deep_sleep_start();
 }
 
-void loop() {
-  // Do not put code there
-}
+
+void loop() {}
