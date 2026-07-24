@@ -17,18 +17,19 @@ Payload to płaska sekwencja liczb całkowitych o stałej szerokości, w stałej
 kolejności, odpowiadająca odczytom z czujników w modelu `VitalsReading`
 (`backend/app/models/reading.py`):
 
-| # | Pole        | Typ              | Rozmiar (bajty) | Jednostka / zakres | Uwagi |
+**Wersja 0**
+| # | Pole        | Rozmiar (bity)             | Pozycja bitów | Jednostka / zakres | Wartość błędna (error) |
 |---|-------------|------------------|-----------------|---------------------|-------|
-| 1 | irrigation  | do ustalenia (np. int32) | do ustalenia    | do ustalenia         |       |
-| 2 | humidity    | do ustalenia     | do ustalenia    | do ustalenia         |       |
-| 3 | temperature | do ustalenia     | do ustalenia    | do ustalenia         |       |
-| 4 | insolation  | do ustalenia     | do ustalenia    | do ustalenia         |       |
+| 1 | version | 5 | 27 - 31 | 0 (Protocol version) | N/A |
+| 2 | irrigation  | 12 |  15 - 26   | 0 - 4096         |  4095     |
+| 3 | humidity    | 7     |  8 - 14   | 0 - 100 (%)         |  127     |
+| 4 | temperature | 7     | 1 - 7    | 1 - 126 (Offset: -63 °C)         |  0     |
+| 5 | battery (low)  | 1     | 0    | 0 - 1 (1 = below 25%)         |  N/A     |
+
+
+**Używamy kolejności big-endian**
 
 Do ustalenia i zapisania tutaj również:
-- **Kolejność bajtów (endianness)**: np. big-endian vs little-endian - musi
-  być taka sama po obu stronach (moduł `struct` w Pythonie i kod pakujący
-  na mikrokontrolerze muszą użyć tego samego wyboru).
-- **Ze znakiem czy bez znaku** dla każdego pola.
 - **Ewentualne bajty nagłówka/wersjonowania** przed wartościami z czujników
   (żeby format dało się zmienić w przyszłości bez cichego psucia
   starego firmware).
