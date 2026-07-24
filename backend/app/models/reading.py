@@ -22,7 +22,7 @@ class VitalsReading(db.Model):
     irrigation = db.Column(db.Integer, nullable=False)
     humidity = db.Column(db.Integer, nullable=False)
     temperature = db.Column(db.Integer, nullable=False)
-    insolation = db.Column(db.Integer, nullable=False)
+    battery = db.Column(db.Integer, nullable=False)
 
     tracker_id = db.Column(db.Integer, db.ForeignKey("trackers.id"), nullable=False)
 

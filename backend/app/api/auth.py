@@ -15,6 +15,9 @@
 # (np. 401 Unauthorized), zanim ciało widoku w ogóle się wykona.
 
 import functools
+from flask import request, jsonify, g
+from app.extensions import db
+from app.models import Tracker
 
 
 def require_device_api_key(view_func):

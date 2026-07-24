@@ -8,9 +8,12 @@
 #   - Endpointy zwracające dane dla ludzi/aplikacji, np. GET /plants,
 #     GET /trackers. Zachowują się jak zwykłe API JSON.
 
+from flask import request, jsonify, g
 from app.api import bp
 from app.api.auth import require_device_api_key, require_user_token
 from app.api.parsing import decode_reading
+from app.extensions import db
+from app.models import VitalsReading
 
 
 @bp.route("/readings", methods=["POST"])
