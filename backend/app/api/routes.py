@@ -16,10 +16,31 @@ from app.api.parsing import decode_reading
 @bp.route("/readings", methods=["POST"])
 @require_device_api_key
 def post_reading():
-    """TODO: odczytaj surowe bajty (request.get_data()), zdekoduj je
-    (decode_reading), zapisz jako nowy VitalsReading przypisany do
-    trackera z uwierzytelnienia, zwróć 201."""
-    pass
+    """Firmware endpoint for submitting vital readings."""
+    raw_data = request.get_data();
+
+    if not raw_data:
+        return jsonify({"error": "No data provided"}), 400
+
+    # checking for exception in decode_reading function and returning error message if any
+    try:
+        decoded_data = decode_reading(raw_data)
+    except Exception as e:
+        return jsonify({"error": f"Parse error: {str(e)}"}), 400
+
+    # saving the decoded data to the database
+    new_reading = VitalsReading(
+        tracker_id=g.tracker.id,
+        irrigation=decoded_data["irrigation"],
+        humidity=decoded_data["humidity"],
+        temperature=decoded_data["temperature"],
+        battery=decoded_data["battery"]
+    )
+    db.session.add(new_reading)
+    db.session.commit()
+
+    return jsonify({"message": "Reading saved successfully"}), 201
+
 
 
 @bp.route("/plants", methods=["GET"])

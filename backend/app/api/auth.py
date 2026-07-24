@@ -18,19 +18,22 @@ import functools
 
 
 def require_device_api_key(view_func):
-    """Dekorator dla endpointów wywoływanych przez firmware.
-
-    TODO:
-    - odczytaj klucz z nagłówka żądania (np. request.headers.get("X-API-Key"))
-    - znajdź w bazie Tracker o takim api_key
-    - jeśli nie znaleziono -> zwróć odpowiedź 401
-    - jeśli znaleziono -> wywołaj view_func(*args, **kwargs) i zwróć jego wynik
-      (ewentualnie przekaż znaleziony Tracker do widoku)
-    """
+    """Decorator for firmware endpoints."""
 
     @functools.wraps(view_func)
     def wrapper(*args, **kwargs):
-        pass
+        api_key = request.headers.get("X-API-Key")
+        if not api_key:
+            return jsonify({"error": "Missing X-API-Key header"}), 401
+
+        stmt = db.select(Tracker).where(Tracker.api_key == api_key)
+        tracker = db.session.scalar(stmt)
+
+        if not tracker:
+            return jsonify({"error": "Invalid API Key"}), 401
+
+        g.tracker = tracker
+        return view_func(*args, **kwargs)
 
     return wrapper
 
