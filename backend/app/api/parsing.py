@@ -20,19 +20,15 @@ import struct
 def decode_reading(payload: bytes) -> dict:
     """Unpacks raw bytes from the firmware into a dictionary of vital readings."""
 
-    if len(payload) != 4:
-        raise ValueError(f"Oczekiwano 4 bajtów, otrzymano {len(payload)}")
-
     (data_int,) = struct.unpack(">I", payload)
-
     version_raw = (data_int >> 27) & 0x1F
 
     if version_raw == 0:
+        if len(payload) != 4:
+            raise ValueError(f"Expected 4 bytes, got {len(payload)}")
         return _decode_version_0(data_int, version_raw)
-    
-    
     else:
-        raise ValueError(f"Nieobsługiwana wersja payloadu: {version_raw}")
+        raise ValueError(f"Unsupported payload version: {version_raw}")
 
 def _decode_version_0(data_int: int, version_raw: int) -> dict:
     """Decodes the payload in version 0 according to the specification (32 bits)."""
