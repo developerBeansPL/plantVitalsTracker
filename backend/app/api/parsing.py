@@ -18,12 +18,39 @@ import struct
 
 
 def decode_reading(payload: bytes) -> dict:
-    """Rozpakowuje surowe bajty czujników na słownik z odczytami.
+    """Unpacks raw bytes from the firmware into a dictionary of vital readings."""
 
-    TODO:
-    - gdy układ bajtów w docs/data-format.md zostanie ustalony, użyj
-      struct.unpack(fmt, payload), gdzie `fmt` odpowiada temu układowi
-    - zwróć słownik:
-      {"irrigation": ..., "humidity": ..., "temperature": ..., "insolation": ...}
-    """
-    pass
+    (data_int,) = struct.unpack(">I", payload)
+    version_raw = (data_int >> 27) & 0x1F
+
+    if version_raw == 0:
+        if len(payload) != 4:
+            raise ValueError(f"Expected 4 bytes, got {len(payload)}")
+        return _decode_version_0(data_int, version_raw)
+    else:
+        raise ValueError(f"Unsupported payload version: {version_raw}")
+
+def _decode_version_0(data_int: int, version_raw: int) -> dict:
+    """Decodes the payload in version 0 according to the specification (32 bits)."""
+    
+    # Reading data from 32 bits
+    battery_raw = data_int & 0x1
+    air_temp_raw = (data_int >> 1) & 0x7F
+    humidity_raw = (data_int >> 8) & 0x7F
+    soil_moisture_raw = (data_int >> 15) & 0xFFF
+
+    # Checking for special values that indicate "no data"
+    irrigation = None if soil_moisture_raw == 4095 else soil_moisture_raw
+    humidity = None if humidity_raw == 127 else humidity_raw
+    temperature = air_temp_raw - 63
+    if temperature == -63:
+        temperature = None
+        
+    battery_low = bool(battery_raw)
+
+    return {
+        "irrigation": irrigation,
+        "humidity": humidity,
+        "temperature": temperature,
+        "battery": battery_low,
+    }
